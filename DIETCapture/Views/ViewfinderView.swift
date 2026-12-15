@@ -31,6 +31,12 @@ struct ViewfinderView: View {
     private var coverageDensity: AppSettings.CoverageMapDensity {
         AppSettings.shared.coverageMapDensity
     }
+
+    private var echo3LayoutActive: Bool {
+        shouldShowCoverageMap
+            && AppSettings.shared.coverageMapMode == .threeDVisualization
+            && AppSettings.shared.coverageVisualStyle == .echo3
+    }
     
     var body: some View {
         ZStack {
@@ -68,27 +74,88 @@ struct ViewfinderView: View {
                             }
                     }
                     
-                    // Mesh Overlay (when viewing mesh, or ghost mesh over RGB)
-                    if viewModel.lidar.viewMode == .mesh || (viewModel.lidar.viewMode == .rgb && viewModel.lidar.ghostMeshEnabled) {
+                    // Mesh Overlay (pass viewer / ghost mesh — skip if coverage mesh already draws on RGB)
+                    let coverageMeshOnRGB = shouldShowCoverageMap
+                        && AppSettings.shared.coverageMapMode == .threeDVisualization
+                        && AppSettings.shared.coverageVisualStyle == .meshMultiView
+                    if !coverageMeshOnRGB,
+                       viewModel.lidar.viewMode == .mesh
+                           || (viewModel.lidar.viewMode == .rgb && viewModel.lidar.ghostMeshEnabled) {
                         ARMeshOverlayView(session: viewModel.lidar.arService.arSession)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                             .allowsHitTesting(false) // Let touches pass through
+                    }
+
+                    if echo3LayoutActive && AppSettings.shared.echo3DimCameraBackground {
+                        Color.black.opacity(0.92)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .allowsHitTesting(false)
+                    }
+
+                    // Live coverage: mesh on RGB (default), point cloud, or Echo3.
+                    if shouldShowCoverageMap && AppSettings.shared.coverageMapMode == .threeDVisualization {
+                        let style = AppSettings.shared.coverageVisualStyle
+                        if style == .meshMultiView {
+                            CoverageColoredMeshOverlayView(
+                                session: viewModel.lidar.arService.arSession,
+                                tracker: viewModel.lidar.coverageTracker,
+                                displayGeneration: viewModel.coverageDisplayGeneration
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .allowsHitTesting(false)
+                        } else {
+                            CoveragePointCloudOverlayView(
+                                session: viewModel.lidar.arService.arSession,
+                                tracker: viewModel.lidar.coverageTracker
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .allowsHitTesting(false)
+                        }
+
+                        VStack {
+                            Spacer()
+                            if style == .echo3 {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "dot.scope")
+                                    Text("Echo3 layout map")
+                                        .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                }
+                                .foregroundStyle(.white.opacity(0.9))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .padding(.bottom, 12)
+                            } else if style == .meshMultiView {
+                                HStack(spacing: 8) {
+                                    CoverageLegendDot(color: Color(white: 0.92), label: "No LiDAR")
+                                    CoverageLegendDot(color: .orange, label: "1 view")
+                                    CoverageLegendDot(color: .yellow, label: "Revisit")
+                                    CoverageLegendDot(color: .green, label: "2+ views")
+                                }
+                            } else {
+                                HStack(spacing: 10) {
+                                    CoverageLegendDot(color: .red, label: "1 view")
+                                    CoverageLegendDot(color: .yellow, label: "2 views")
+                                    CoverageLegendDot(color: .green, label: "3+ views")
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .padding(.bottom, 12)
+                            }
+                        }
                     }
                     
                     // Pass viewer buttons (top-right)
                     VStack {
                         HStack {
-                            if shouldShowCoverageMap {
-                                if AppSettings.shared.coverageMapMode == .threeDVisualization {
-                                    CoverageMeshPreviewOverlayView(session: viewModel.lidar.arService.arSession)
-                                } else {
+                            if shouldShowCoverageMap && AppSettings.shared.coverageMapMode == .gridHeatmap {
                                     CoverageMapOverlayView(
                                         trajectory: coveragePathPoints,
                                         meshPoints: coverageMeshPoints,
                                         currentPoint: coverageCurrentPoint,
                                         density: coverageDensity
                                     )
-                                }
                             }
                             Spacer()
                             passViewerButtons
@@ -502,6 +569,20 @@ struct CoverageMapOverlayView: View {
         return (minX, maxX, minY, maxY)
     }
     
+}
+
+private struct CoverageLegendDot: View {
+    let color: Color
+    let label: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(label)
+                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white)
+        }
+    }
 }
 
 struct CoverageMeshPreviewOverlayView: View {

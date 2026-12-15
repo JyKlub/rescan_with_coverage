@@ -95,6 +95,7 @@ struct MediaLibraryView: View {
                         convertSession(session)
                     } : nil
                 )
+                .id(session.id + (session.hasVideo ? "-v" : "-nv"))
             }
             .alert("Delete Scan?", isPresented: $showDeleteConfirmation) {
                 Button("Delete", role: .destructive) {
@@ -439,8 +440,12 @@ struct SessionDetailView: View {
                     
                     // Content
                     ZStack {
-                        if activePass == .rgb && session.hasVideo {
-                            videoPlayerView
+                        if activePass == .rgb {
+                            if session.hasVideo {
+                                videoPlayerView
+                            } else {
+                                missingVideoPlaceholder
+                            }
                         } else if activePass == .mesh, let meshURL = session.meshURL {
                             MeshViewerView(meshURL: meshURL)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -539,7 +544,31 @@ struct SessionDetailView: View {
         .onAppear {
             loadFrame()
             setupVideoPlayer()
+            player?.play()
         }
+        .onDisappear {
+            player?.pause()
+        }
+    }
+
+    private var missingVideoPlaceholder: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(Color(white: 0.08))
+            .overlay {
+                VStack(spacing: 8) {
+                    Image(systemName: "video.slash")
+                        .font(.title2)
+                        .foregroundStyle(.secondary)
+                    Text("No RGB video file")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text("Check for rgb.mp4 or rgb.mov in this scan folder, or wait a few seconds after stopping a recording before opening Library.")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                }
+            }
     }
     
     // MARK: - Pass Toggle
@@ -664,7 +693,12 @@ struct SessionDetailView: View {
     }
     
     private func setupVideoPlayer() {
-        if let videoURL = session.videoURL {
+        guard let videoURL = session.videoURL,
+              FileManager.default.fileExists(atPath: videoURL.path) else {
+            player = nil
+            return
+        }
+        if player == nil {
             player = AVPlayer(url: videoURL)
         }
     }

@@ -35,6 +35,8 @@ final class CaptureViewModel {
     var isSaving: Bool { session.state == .saving }
     /// True while the app has queued a recording start but is waiting for the first mesh polygons.
     var isWaitingForMesh: Bool = false
+    /// Bumps on each recording start so coverage overlays reset sticky display state.
+    var coverageDisplayGeneration: Int = 0
     var errorMessage: String?
     var showError: Bool = false
     
@@ -164,6 +166,8 @@ final class CaptureViewModel {
     /// Called either immediately (BruteForce) or upon first mesh polygon detection.
     private func beginCapture() {
         isWaitingForMesh = false
+        lidar.coverageTracker.reset()
+        coverageDisplayGeneration += 1
         session.startRecording()
         intrinsicsSaved = false
         
@@ -230,12 +234,47 @@ final class CaptureViewModel {
         // Finish video
         exportService.finishVideoRecording { [weak self] in
             DispatchQueue.main.async {
-                self?.session.finishSaving()
+                guard let self else { return }
+                if let error = self.exportService.lastVideoError {
+                    self.showError(message: "RGB video save failed: \(error.localizedDescription)")
+                }
+                self.session.finishSaving()
             }
         }
     }
     
     // MARK: - AR Frame Handling
+    
+    /// Writes rgb on the same AR frames as depth/confidence/odometry (Stray Scanner time alignment).
+    private func recordVideoFrame(_ frame: ARFrame, timestamp: TimeInterval) {
+        guard session.videoURL != nil else { return }
+
+        let capturedImage = frame.capturedImage
+        if !intrinsicsSaved {
+            intrinsicsSaved = true
+            let intrinsics = frame.camera.intrinsics
+            if let url = session.cameraMatrixURL {
+                exportService.saveCameraMatrix(intrinsics, to: url)
+            }
+
+            let width = CVPixelBufferGetWidth(capturedImage)
+            let height = CVPixelBufferGetHeight(capturedImage)
+            if let videoURL = session.videoURL {
+                do {
+                    try exportService.startVideoRecording(
+                        to: videoURL,
+                        width: width,
+                        height: height,
+                        encodingMode: activeEncodingMode
+                    )
+                } catch {
+                    showError(message: "Could not start RGB video: \(error.localizedDescription)")
+                }
+            }
+        }
+
+        exportService.appendVideoFrame(capturedImage, timestamp: timestamp)
+    }
     
     private func handleARFrame(_ frame: ARFrame) {
         // While waiting for the first mesh polygons, watch for their arrival and then begin capture.
@@ -248,6 +287,10 @@ final class CaptureViewModel {
         }
         
         guard session.state == .recording else { return }
+
+        // Coverage runs independently of the saved capture FPS. The tracker
+        // performs its own throttling and sparse depth sampling.
+        lidar.coverageTracker.integrate(frame: frame)
         
         let timestamp = frame.timestamp
         
@@ -263,34 +306,9 @@ final class CaptureViewModel {
         let frameIndex = session.frameCount
         let pose = frame.camera.transform
         let intrinsics = frame.camera.intrinsics
-        let capturedImage = frame.capturedImage
         
-        // Save intrinsics once
-        if !intrinsicsSaved {
-            intrinsicsSaved = true
-            if let url = session.cameraMatrixURL {
-                exportService.saveCameraMatrix(intrinsics, to: url)
-            }
-            
-            // Start video writer with actual frame dimensions
-            let width = CVPixelBufferGetWidth(capturedImage)
-            let height = CVPixelBufferGetHeight(capturedImage)
-            if let videoURL = session.videoURL {
-                do {
-                    try exportService.startVideoRecording(
-                        to: videoURL,
-                        width: width,
-                        height: height,
-                        encodingMode: activeEncodingMode
-                    )
-                } catch {
-                    print("[CaptureVM] Video start error: \(error)")
-                }
-            }
-        }
-        
-        // Append video frame
-        exportService.appendVideoFrame(capturedImage, timestamp: timestamp)
+        // RGB uses the identical ARFrame as depth/000XXX and matching odometry row.
+        recordVideoFrame(frame, timestamp: timestamp)
         
         // Append odometry
         exportService.appendOdometry(timestamp: timestamp, frame: frameIndex, pose: pose)

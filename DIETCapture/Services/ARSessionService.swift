@@ -171,11 +171,12 @@ extension ARSessionService: ARSessionDelegate {
         currentCapturedImage = frame.capturedImage
         
         if let sceneDepth = frame.sceneDepth {
-            currentDepthMap = sceneDepth.depthMap
+            let depthMap = sceneDepth.depthMap
+            currentDepthMap = depthMap
             currentConfidenceMap = sceneDepth.confidenceMap
-            
-            let w = CVPixelBufferGetWidth(sceneDepth.depthMap)
-            let h = CVPixelBufferGetHeight(sceneDepth.depthMap)
+
+            let w = CVPixelBufferGetWidth(depthMap)
+            let h = CVPixelBufferGetHeight(depthMap)
             DispatchQueue.main.async { [weak self] in
                 self?.depthMapResolution = (w, h)
             }

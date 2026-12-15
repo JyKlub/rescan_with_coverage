@@ -173,12 +173,15 @@ final class CaptureSession {
                 let videoFileMp4 = dir.appendingPathComponent("rgb.mp4")
                 let videoFileMov = dir.appendingPathComponent("rgb.mov")
                 
-                var videoURL: URL?
-                if fm.fileExists(atPath: videoFileMp4.path) {
-                    videoURL = videoFileMp4
-                } else if fm.fileExists(atPath: videoFileMov.path) {
-                    videoURL = videoFileMov
+                func validVideoURL(_ url: URL) -> URL? {
+                    guard fm.fileExists(atPath: url.path),
+                          let attrs = try? fm.attributesOfItem(atPath: url.path),
+                          let size = attrs[.size] as? NSNumber,
+                          size.intValue > 4_096 else { return nil }
+                    return url
                 }
+
+                let videoURL = validVideoURL(videoFileMp4) ?? validVideoURL(videoFileMov)
 
                 let depthFiles = (try? fm.contentsOfDirectory(atPath: depthDir.path))?.filter { $0.hasSuffix(".png") } ?? []
                 let hasConf = fm.fileExists(atPath: confDir.path)

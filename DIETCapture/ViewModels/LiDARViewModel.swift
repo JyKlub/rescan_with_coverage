@@ -12,6 +12,7 @@ final class LiDARViewModel {
     // MARK: - Service
     
     let arService = ARSessionService()
+    let coverageTracker = CoverageTracker()
     
     // MARK: - Settings
     

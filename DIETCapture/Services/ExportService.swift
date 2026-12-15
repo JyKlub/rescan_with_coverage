@@ -30,8 +30,10 @@ final class ExportService {
     private var videoInput: AVAssetWriterInput?
     private var pixelBufferAdaptor: AVAssetWriterInputPixelBufferAdaptor?
     private var videoStartTime: CMTime?
-    private var isWritingVideo = false
+    private(set) var isWritingVideo = false
     private var currentEncodingMode: VideoEncodingMode = .standardHEVC
+
+    var lastVideoError: Error? { assetWriter?.error }
     
     // MARK: - Odometry CSV
     
@@ -62,11 +64,11 @@ final class ExportService {
     
     func startVideoRecording(to url: URL, width: Int, height: Int, encodingMode: VideoEncodingMode) throws {
         currentEncodingMode = encodingMode
-        
+
         let fileType: AVFileType
         let videoSettings: [String: Any]
         let sourcePixelFormat: OSType
-        
+
         switch encodingMode {
         case .appleLog:
             // ProRes 422 HQ — visually lossless, Apple Log color space
@@ -154,40 +156,42 @@ final class ExportService {
         videoStartTime = nil
         isWritingVideo = true
     }
-    
+
+    /// Same path as legacy ReScan: append on the AR frame callback when the encoder is ready.
     func appendVideoFrame(_ pixelBuffer: CVPixelBuffer, timestamp: TimeInterval) {
         guard isWritingVideo, let writer = assetWriter, let input = videoInput,
               let adaptor = pixelBufferAdaptor else { return }
-        
+
         let presentationTime = CMTimeMakeWithSeconds(timestamp, preferredTimescale: 600)
-        
+
         if videoStartTime == nil {
             videoStartTime = presentationTime
             writer.startSession(atSourceTime: presentationTime)
         }
-        
+
         guard input.isReadyForMoreMediaData else { return }
-        
-        // Write raw ARKit buffer directly (already correct orientation)
+
         adaptor.append(pixelBuffer, withPresentationTime: presentationTime)
     }
-    
+
     func finishVideoRecording(completion: @escaping () -> Void) {
         guard isWritingVideo, let writer = assetWriter else {
             completion()
             return
         }
-        
+
         isWritingVideo = false
         videoInput?.markAsFinished()
-        writer.finishWriting {
+        writer.finishWriting { [weak self] in
+            if writer.status == .failed {
+                print("[ExportService] Video finish failed: \(writer.error?.localizedDescription ?? "unknown")")
+            }
+            self?.assetWriter = nil
+            self?.videoInput = nil
+            self?.pixelBufferAdaptor = nil
+            self?.videoStartTime = nil
             completion()
         }
-        
-        assetWriter = nil
-        videoInput = nil
-        pixelBufferAdaptor = nil
-        videoStartTime = nil
     }
     
     // MARK: - Camera Matrix CSV (Stray Scanner format: 3x3 intrinsics)

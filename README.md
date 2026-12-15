@@ -1,8 +1,10 @@
-# ReScan
+# rescan_with_lidar
 
 ![ReScan Logo](https://img.shields.io/badge/ReScan-Capture-00B2FF?style=for-the-badge&logo=apple)
 ![Platform](https://img.shields.io/badge/iOS-17.0+-white?logo=apple)
 ![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)
+
+This repository is a **modified fork** of [ReScan](https://github.com/YvigUnderscore/ReScan) by YvigUnderscore. The original application remains licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This fork adds a live LiDAR multi-view coverage overlay on the RGB camera feed. Changes are local to capture visualization and RGB export reliability; the original license and the author's additional permission on captured output data are unchanged. Commercial use of the source code still requires written consent from the original author.
 
 **ReScan** is an advanced iOS application designed for high-fidelity 3D scanning and photogrammetry. It seamlessly captures synchronized LiDAR depth data, confidence maps, camera tracking (odometry), and high-resolution RGB video. It natively exports data in the **Stray Scanner format**, making it instantly compatible with popular SfM (Structure from Motion) and Gaussian Splatting pipelines like COLMAP/GLOMAP. 
 

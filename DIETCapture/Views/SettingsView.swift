@@ -304,23 +304,66 @@ struct SettingsView: View {
                         }
 
                         if settings.coverageMapMode == .threeDVisualization {
-                            VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Image(systemName: "circle.grid.cross")
+                                    .font(.caption)
+                                    .foregroundStyle(.green)
+                                    .frame(width: 20)
+                                Text("Visual Style")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.white)
+                                Spacer()
+                                Picker("", selection: $settings.coverageVisualStyle) {
+                                    ForEach(AppSettings.CoverageVisualStyle.allCases) { style in
+                                        Text(style.rawValue).tag(style)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                                .tint(.green)
+                            }
+
+                            if settings.coverageVisualStyle == .meshMultiView {
+                                Text("Colors ARKit mesh on the live RGB feed: green = seen from 3+ directions (good for SfM).")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary.opacity(0.6))
+                            } else if settings.coverageVisualStyle == .echo3 {
                                 HStack {
-                                    Image(systemName: "camera.metering.center.weighted")
+                                    Image(systemName: "video.slash")
                                         .font(.caption)
                                         .foregroundStyle(.green)
                                         .frame(width: 20)
-                                    Text("3D Visualizer FOV")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.white)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("Echo3 dark background")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.white)
+                                        Text("Off = RGB visible under white points while recording.")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary.opacity(0.6))
+                                    }
                                     Spacer()
-                                    Text("\(Int(settings.coverageVisualizerFOV))°")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .monospacedDigit()
+                                    Toggle("", isOn: $settings.echo3DimCameraBackground)
+                                        .tint(.green)
+                                        .labelsHidden()
                                 }
-                                Slider(value: $settings.coverageVisualizerFOV, in: 35...100, step: 1)
-                                    .tint(.green)
+                            } else if settings.coverageVisualStyle == .multiView {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    HStack {
+                                        Image(systemName: "camera.metering.center.weighted")
+                                            .font(.caption)
+                                            .foregroundStyle(.green)
+                                            .frame(width: 20)
+                                        Text("3D Visualizer FOV")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.white)
+                                        Spacer()
+                                        Text("\(Int(settings.coverageVisualizerFOV))°")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .monospacedDigit()
+                                    }
+                                    Slider(value: $settings.coverageVisualizerFOV, in: 35...100, step: 1)
+                                        .tint(.green)
+                                }
                             }
                         }
                     }

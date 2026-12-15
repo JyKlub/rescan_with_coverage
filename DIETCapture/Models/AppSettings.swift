@@ -72,6 +72,9 @@ final class AppSettings: ObservableObject {
     @AppStorage("showRealtimeCoverageMap") var showRealtimeCoverageMap: Bool = false
     @AppStorage("coverageMapDensity") var coverageMapDensity: CoverageMapDensity = .high
     @AppStorage("coverageMapMode") var coverageMapMode: CoverageMapMode = .threeDVisualization
+    @AppStorage("coverageVisualStyle") var coverageVisualStyle: CoverageVisualStyle = .meshMultiView
+    /// When Echo3 style is on: dim live camera so white layout points read like Echo3; turn off to see RGB under points.
+    @AppStorage("echo3DimCameraBackground") var echo3DimCameraBackground: Bool = true
     @AppStorage("coverageVisualizerFOV") var coverageVisualizerFOV: Double = 60
     
     // MARK: - Adaptive Mesh Refinement
@@ -163,6 +166,14 @@ final class AppSettings: ObservableObject {
     enum CoverageMapMode: String, CaseIterable, Identifiable {
         case threeDVisualization = "3D Visualization"
         case gridHeatmap = "Grid Heatmap"
+
+        var id: String { rawValue }
+    }
+
+    enum CoverageVisualStyle: String, CaseIterable, Identifiable {
+        case meshMultiView = "Mesh on RGB"
+        case multiView = "Point Cloud"
+        case echo3 = "Echo3"
 
         var id: String { rawValue }
     }

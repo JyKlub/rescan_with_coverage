@@ -284,7 +284,12 @@ struct RecordedSession: Identifiable, Hashable {
     let duration: TimeInterval?
     let meshURL: URL?
 
-    var hasVideo: Bool { videoURL != nil }
+    var hasVideo: Bool {
+        guard let videoURL else { return false }
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: videoURL.path),
+              let size = attrs[.size] as? NSNumber else { return false }
+        return size.intValue > 4_096
+    }
     var hasMesh: Bool { meshURL != nil }
     /// True when the session has a video file that has not yet been converted to an EXR sequence.
     var canConvertToEXR: Bool { hasVideo && !hasEXR }

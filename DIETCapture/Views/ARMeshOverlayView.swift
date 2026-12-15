@@ -128,11 +128,7 @@ extension SCNGeometry {
             dataStride: vertices.stride
         )
         
-        let faceData = Data(
-            bytesNoCopy: faces.buffer.contents(),
-            count: faces.buffer.length,
-            deallocator: .none
-        )
+        let faceData = Data(bytes: faces.buffer.contents(), count: faces.buffer.length)
         
         let geometryElement = SCNGeometryElement(
             data: faceData,
