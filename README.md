@@ -4,9 +4,11 @@
 ![Platform](https://img.shields.io/badge/iOS-17.0+-white?logo=apple)
 ![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)
 
-This repository is a **modified fork** of [ReScan](https://github.com/YvigUnderscore/ReScan) by YvigUnderscore. The original application remains licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This fork adds a live LiDAR multi-view coverage overlay on the RGB camera feed. Changes are local to capture visualization and RGB export reliability; the original license and the author's additional permission on captured output data are unchanged. Commercial use of the source code still requires written consent from the original author.
+**rescan_with_lidar** 是面向 **iPhone Pro**（配备 LiDAR 的 Pro 机型，iPhone 12 Pro 及更新的 Pro / Pro Max，以及 iPad Pro）的扫描应用。它在手机上完成 **LiDAR 扫描**，同步记录深度、置信度、相机位姿和 RGB；并在拍摄时显示 **房间覆盖**：把 ARKit 网格叠在画面上，用颜色标出墙面、地面和桌面是否已从多个视角扫到。
 
-**ReScan** is an advanced iOS application designed for high-fidelity 3D scanning and photogrammetry. It seamlessly captures synchronized LiDAR depth data, confidence maps, camera tracking (odometry), and high-resolution RGB video. It natively exports data in the **Stray Scanner format**, making it instantly compatible with popular SfM (Structure from Motion) and Gaussian Splatting pipelines like COLMAP/GLOMAP. 
+This repository is a **modified fork** of [ReScan](https://github.com/YvigUnderscore/ReScan) by YvigUnderscore. The original application remains licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This fork adds live room-coverage visualization on top of on-device LiDAR scanning for iPhone Pro. The original license and the author's additional permission on captured output data are unchanged. Commercial use of the source code still requires written consent from the original author.
+
+It exports in the **Stray Scanner format**, compatible with SfM and Gaussian Splatting pipelines such as COLMAP/GLOMAP. 
 
 ## **Check our SfM using SOTA technologies like Hloc, Glomap, Lightglue, etc** -> https://github.com/YvigUnderscore/ReMap.
 
@@ -21,7 +23,8 @@ This repository is a **modified fork** of [ReScan](https://github.com/YvigUnders
 - **High-End Video Formats**: 
   - **Apple Log (ProRes 422 HQ)** recording for maximum color grading flexibility (requires iPhone 15 Pro or newer)
   - HDR HEVC & Standard HEVC for efficient storage
-- **LiDAR Integration**: Captures highly accurate 16-bit depth maps (in millimeters) and 8-bit confidence maps.
+- **LiDAR Scanning (iPhone Pro)**: On-device LiDAR capture of 16-bit depth maps (millimeters) and 8-bit confidence maps. Requires an iPhone Pro or iPad Pro with a LiDAR scanner.
+- **Room Coverage**: Live multi-view coverage on the RGB feed. ARKit mesh is tinted so already scanned walls, floors, and surfaces stay visible while you move through the room.
 - **Odometry & Tracking**: Natively exports ARKit camera poses (`odometry.csv`) and intrinsics (`camera_matrix.csv`).
 - **Real-Time Visualization**: View RGB, Depth, Confidence, and live AR Mesh overlays while capturing.
 - **On-Device Mesh Export**: Reconstructs and saves the ARKit scene mesh as an `.obj` file alongside your capture.
@@ -36,7 +39,7 @@ To make things **extremely easy and turnkey**, we provide automated installation
 (Linux Autoinstaller might be broken, please follow manual installation & sideload using SideStore & iloader https://github.com/nab138/iloader)
 
 ### Prerequisites
-- An iOS device with a **LiDAR scanner** (iPhone 12 Pro or newer, iPad Pro 2020 or newer).
+- An **iPhone Pro** with LiDAR (iPhone 12 Pro / 12 Pro Max or any newer Pro / Pro Max), or an iPad Pro with LiDAR (2020 or newer). Non-Pro iPhones do not include the LiDAR scanner this app needs.
 - iOS/iPadOS **17.0** or later.
 - The `ReScan.ipa` file (download from Releases or build yourself).
 
