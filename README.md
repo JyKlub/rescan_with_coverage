@@ -1,4 +1,4 @@
-# rescan_with_lidar
+# rescan_with_coverage
 
 ![ReScan Logo](https://img.shields.io/badge/ReScan-Capture-00B2FF?style=for-the-badge&logo=apple)
 ![Platform](https://img.shields.io/badge/iOS-17.0+-white?logo=apple)
