@@ -4,7 +4,7 @@
 ![Platform](https://img.shields.io/badge/iOS-17.0+-white?logo=apple)
 ![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-lightgrey.svg)
 
-**rescan_with_lidar** is a scanning app for **iPhone Pro** models with a LiDAR scanner (iPhone 12 Pro and later Pro / Pro Max, and iPad Pro). It performs **LiDAR scanning** on device, recording depth, confidence, camera pose, and RGB together. While capturing, it shows **room coverage**: the ARKit mesh is drawn over the live image and tinted so walls, floors, and surfaces already seen from multiple viewpoints stay visible as you move through the room.
+**rescan_with_coverage** is a scanning app for **iPhone Pro** models with a LiDAR scanner (iPhone 12 Pro and later Pro / Pro Max, and iPad Pro). It performs **LiDAR scanning** on device, recording depth, confidence, camera pose, and RGB together. While capturing, it shows **room coverage**: the ARKit mesh is drawn over the live image and tinted so walls, floors, and surfaces already seen from multiple viewpoints stay visible as you move through the room.
 
 This repository is a **modified fork** of [ReScan](https://github.com/YvigUnderscore/ReScan) by YvigUnderscore. The original application remains licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This fork adds live room-coverage visualization on top of on-device LiDAR scanning for iPhone Pro. The original license and the author's additional permission on captured output data are unchanged. Commercial use of the source code still requires written consent from the original author.
 
